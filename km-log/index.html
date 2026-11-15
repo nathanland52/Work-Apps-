@@ -92,7 +92,9 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
 <main>
   <section id="v-trips">
     <h1>Km Log</h1>
-    <p class="sub" id="tripsSub"></p>
+    <label for="fyTrips">Income year</label>
+    <select id="fyTrips"></select>
+    <p class="sub" id="tripsSub" style="margin-top:10px"></p>
     <div id="nudge"></div>
     <div id="tripList"></div>
   </section>
@@ -139,6 +141,7 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
     <h2>Export and backup</h2>
     <div class="card">
       <p class="sub">Trips are stored on this phone only. Export regularly so you always hold a copy.</p>
+      <p class="sub" id="csvNote"></p>
       <div class="acts" style="margin-top:0"><button class="btn" id="bCsv">Export CSV</button><button class="btn" id="bPrint">Print logbook</button></div>
       <div class="acts"><button class="btn" id="bBackup">Save backup</button><button class="btn" id="bRestore">Restore backup</button></div>
       <input type="file" id="fRestore" accept="application/json,.json" hidden>
@@ -233,9 +236,9 @@ var KEY='kmlog.v1';
 var ATO_RATES={'2024-25':0.88,'2025-26':0.88,'2026-27':0.91};
 var CAP=5000, LB_DAYS=84;
 var $=function(id){return document.getElementById(id)};
-var S=load(), editId=null, startTouched=false, fromShortcut=false;
+var S=load(), editId=null, startTouched=false, fromShortcut=false, selFY=fyOf(today());
 
-function blank(){return{trips:[],car:{make:'',model:'',engine:'',rego:''},logbook:{start:'',odoStart:'',odoEnd:''},rates:{},lastExport:''}}
+function blank(){return{trips:[],car:{make:'',model:'',engine:'',rego:''},logbook:{start:'',odoStart:'',odoEnd:''},rates:{},lastExport:'',exportedFY:{}}}
 function load(){
   try{var s=JSON.parse(localStorage.getItem(KEY));
     if(s&&Array.isArray(s.trips)){var b=blank();for(var k in b){if(s[k]===undefined)s[k]=b[k]}return s}
@@ -290,15 +293,28 @@ function logbook(){
 }
 
 /* ---------- render ---------- */
+function fyOptions(){var f={};f[fyOf(today())]=1;S.trips.forEach(function(t){f[fyOf(t.date)]=1});return Object.keys(f).sort().reverse()}
+function fillFY(){
+  var o=fyOptions();if(o.indexOf(selFY)<0)selFY=o[0];
+  ['fyTrips','fySel'].forEach(function(id){$(id).innerHTML=o.map(function(f){return'<option>'+f+'</option>'}).join('');$(id).value=selFY});
+}
+function prevFY(fy){var y=+fy.slice(0,4)-1;return y+'-'+String((y+1)%100).padStart(2,'0')}
 function renderTrips(){
-  var list=sorted(),fy=fyOf(today()),r=fyRange(fy),ym=today().slice(0,7);
-  var mk=sumKm(list.filter(function(t){return t.date.slice(0,7)===ym}));
-  $('tripsSub').textContent=list.length?fk(mk)+' km this month · '+fk(sumKm(inRange(r[0],r[1])))+' km in '+fy:'Work trips for the ATO';
-  var n='',lb=logbook();
+  fillFY();
+  var nowFY=fyOf(today()),r=fyRange(selFY),ym=today().slice(0,7);
+  var list=sorted().filter(function(t){return t.date>=r[0]&&t.date<=r[1]});
+  var sub=nice(r[0])+' to '+nice(r[1]);
+  if(list.length){
+    sub=fk(sumKm(list))+' km · '+list.length+(list.length===1?' trip':' trips')+' · '+sub;
+    if(selFY===nowFY)sub=fk(sumKm(list.filter(function(t){return t.date.slice(0,7)===ym})))+' km this month · '+sub;
+  }
+  $('tripsSub').textContent=sub;
+  var n='',lb=logbook(),pf=prevFY(nowFY),pr=fyRange(pf);
+  if(inRange(pr[0],pr[1]).length&&!S.exportedFY[pf])n+='<div class="note">The '+pf+' income year has ended. Select it above and export its CSV from Setup for your tax agent. Its trips stay saved here.</div>';
   if(lb&&lb.done&&lb.oe==null)n+='<div class="note">Your 12-week logbook period ended '+esc(nice(lb.end))+'. Add the end odometer in Setup.</div>';
-  if(list.length&&(!S.lastExport||(pd(today())-pd(S.lastExport))/864e5>30))n+='<div class="note">No export in the last 30 days. Export a CSV from Setup to keep a copy.</div>';
+  if(S.trips.length&&(!S.lastExport||(pd(today())-pd(S.lastExport))/864e5>30))n+='<div class="note">No export in the last 30 days. Export a CSV from Setup to keep a copy.</div>';
   $('nudge').innerHTML=n;
-  if(!list.length){$('tripList').innerHTML='<div class="empty"><p><b>No trips yet</b></p><p>Tap Add trip, or set up the CarPlay automation in Setup.</p></div>';return}
+  if(!list.length){$('tripList').innerHTML='<div class="empty"><p><b>No trips in '+selFY+(selFY===nowFY?' yet':'')+'</b></p><p>'+(selFY===nowFY?'Tap Add trip, or set up the CarPlay automation in Setup.':'')+'</p></div>';return}
   var h='',cur='';
   list.forEach(function(t){
     var d=pd(t.date),m=d.toLocaleDateString('en-AU',{month:'long',year:'numeric'});
@@ -313,11 +329,8 @@ function renderTrips(){
 }
 
 function renderSummary(){
-  var fys={};fys[fyOf(today())]=1;S.trips.forEach(function(t){fys[fyOf(t.date)]=1});
-  var sel=$('fySel'),keep=sel.value,opts=Object.keys(fys).sort().reverse();
-  sel.innerHTML=opts.map(function(f){return'<option>'+f+'</option>'}).join('');
-  sel.value=opts.indexOf(keep)>=0?keep:opts[0];
-  var fy=sel.value,r=fyRange(fy),list=inRange(r[0],r[1]),km=sumKm(list),rate=rateFor(fy),claimKm=Math.min(km,CAP);
+  fillFY();
+  var fy=selFY,r=fyRange(fy),list=inRange(r[0],r[1]),km=sumKm(list),rate=rateFor(fy),claimKm=Math.min(km,CAP);
   var h='<div class="stats" style="margin-top:12px"><div class="card"><div class="lbl">Work km</div><div class="big">'+fk(km)+'</div></div>'+
         '<div class="card"><div class="lbl">Trips</div><div class="big">'+list.length+'</div></div></div>';
   h+='<h2>Cents per km method</h2><div class="card"><div class="big">'+money(claimKm*rate)+'</div>'+
@@ -349,6 +362,7 @@ function renderSetup(){
   $('rate').value=Math.round(rateFor(fy)*100);
   var lb=logbook();
   $('lEnd').textContent=lb?'Period ends '+nice(lb.end)+'.':'';
+  $('csvNote').textContent='Export CSV covers the income year selected on the Trips tab ('+selFY+'). Save backup covers everything.';
   $('scUrl').textContent=location.origin+location.pathname+'?km=[Distance]&odo=[Odometer]&purpose=[URL Encoded Text]';
 }
 function renderAll(){renderTrips();renderSummary();renderSetup()}
@@ -362,7 +376,7 @@ document.querySelectorAll('nav button').forEach(function(b){
     renderAll();window.scrollTo(0,0);
   });
 });
-$('fySel').addEventListener('change',renderSummary);
+['fyTrips','fySel'].forEach(function(id){$(id).addEventListener('change',function(){selFY=this.value;renderAll()})});
 
 /* ---------- trip form ---------- */
 function lastOdo(){var l=sorted().filter(function(t){return t.odoEnd!=null});return l.length?l[0].odoEnd:null}
@@ -415,7 +429,7 @@ $('tripForm').addEventListener('submit',function(e){
   var t={id:editId||Date.now(),date:$('fDate').value||today(),purpose:$('fPurpose').value.trim(),km:Math.round(km*10)/10,
          odoStart:os,odoEnd:oe,from:$('fFrom').value.trim(),to:$('fTo').value.trim()};
   if(editId)S.trips=S.trips.map(function(x){return x.id===editId?t:x});else S.trips.push(t);
-  save();closeTrip();renderAll();toast(editId?'Trip updated':'Trip saved');
+  selFY=fyOf(t.date);save();closeTrip();renderAll();toast(editId?'Trip updated':'Trip saved');
 });
 $('bDel').addEventListener('click',function(){
   if(!editId||!confirm('Delete this trip?'))return;
@@ -442,10 +456,13 @@ function download(name,text,type){
 function cell(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function marked(){S.lastExport=today();save();renderTrips()}
 $('bCsv').addEventListener('click',function(){
-  if(!S.trips.length){toast('No trips to export');return}
+  var r=fyRange(selFY),list=sorted().reverse().filter(function(t){return t.date>=r[0]&&t.date<=r[1]});
+  if(!list.length){toast('No trips in '+selFY+' to export');return}
   var rows=[['Date','Purpose','From','To','Odometer start','Odometer end','Kilometres','Income year']];
-  sorted().reverse().forEach(function(t){rows.push([t.date,t.purpose,t.from,t.to,t.odoStart,t.odoEnd,t.km,fyOf(t.date)])});
-  download('km-log-'+today()+'.csv','﻿'+rows.map(function(r){return r.map(cell).join(',')}).join('\r\n'),'text/csv');marked();
+  list.forEach(function(t){rows.push([t.date,t.purpose,t.from,t.to,t.odoStart,t.odoEnd,t.km,selFY])});
+  rows.push(['Total','','','','','',Math.round(sumKm(list)*10)/10,selFY]);
+  download('km-log-'+selFY+'.csv','\ufeff'+rows.map(function(r){return r.map(cell).join(',')}).join('\r\n'),'text/csv');
+  S.exportedFY[selFY]=today();marked();
 });
 $('bBackup').addEventListener('click',function(){download('km-log-backup-'+today()+'.json',JSON.stringify(S,null,1),'application/json');marked()});
 $('bRestore').addEventListener('click',function(){$('fRestore').click()});
