@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Km Log</title>
+<meta name="theme-color" content="#0f5c4d">
+<style>
+:root{
+  --bg:#f4f5f2;--card:#fff;--ink:#17201d;--mute:#66706c;--line:#e2e5e0;
+  --acc:#0f5c4d;--acc-ink:#fff;--soft:#e3efeb;--warn:#a04a12;--warn-bg:#fbeedd;--danger:#a32828;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#101412;--card:#1a201d;--ink:#eef2ef;--mute:#98a39e;--line:#2a322e;
+  --acc:#4fc3a5;--acc-ink:#06241d;--soft:#1d2f2a;--warn:#f0b071;--warn-bg:#35281a;--danger:#ef8080;
+}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(76px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  -webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:6px 0 2px;letter-spacing:-.02em}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:22px 4px 8px;font-weight:600}
+p{margin:0 0 10px}
+.sub{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.big{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1;min-width:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats .card{margin:0}
+.lbl{font-size:13px;color:var(--mute)}
+.trip{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:12px 14px;margin-bottom:8px;color:inherit;font:inherit;cursor:pointer}
+.trip .d{width:44px;text-align:center;flex:none}
+.trip .d b{display:block;font-size:20px;line-height:1}
+.trip .d span{font-size:11px;color:var(--mute);text-transform:uppercase}
+.trip .p{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trip .o{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.trip .k{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{text-align:center;color:var(--mute);padding:36px 16px}
+button{font:inherit}
+.btn{display:inline-flex;justify-content:center;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.del{color:var(--danger)}
+.btn.full{width:100%}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom));z-index:5;
+  min-height:54px;border-radius:27px;padding:0 22px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-height:60px;border:0;background:none;color:var(--mute);font-size:13px;font-weight:600;cursor:pointer}
+nav button[aria-current=true]{color:var(--acc)}
+nav svg{display:block;margin:0 auto 3px;width:22px;height:22px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input,select{width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:16px;padding:6px 12px;font-size:14px;cursor:pointer}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:10px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--acc)}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet form{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;
+  padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.acts{display:flex;gap:10px;margin-top:16px}
+.acts .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+ol{padding-left:20px;margin:6px 0}
+li{margin-bottom:6px}
+code{background:var(--soft);padding:2px 5px;border-radius:5px;font-size:13px;word-break:break-all}
+details summary{cursor:pointer;font-weight:600;padding:4px 0}
+#report{display:none}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  main,nav,.fab,.sheet,#toast{display:none!important}
+  #report{display:block;font-size:11pt;padding:10mm}
+  #report h1{font-size:16pt}
+  #report table{width:100%;border-collapse:collapse;margin-top:8px}
+  #report th,#report td{border:1px solid #999;padding:4px 6px;text-align:left;font-size:9.5pt}
+  #report td.n,#report th.n{text-align:right}
+}
+</style>
+</head>
+<body>
+<main>
+  <section id="v-trips">
+    <h1>Km Log</h1>
+    <p class="sub" id="tripsSub"></p>
+    <div id="nudge"></div>
+    <div id="tripList"></div>
+  </section>
+
+  <section id="v-summary" hidden>
+    <h1>Summary</h1>
+    <label for="fySel">Income year</label>
+    <select id="fySel"></select>
+    <div id="sumBody"></div>
+  </section>
+
+  <section id="v-setup" hidden>
+    <h1>Setup</h1>
+    <h2>Car</h2>
+    <div class="card">
+      <div class="two">
+        <div><label for="cMake">Make</label><input id="cMake" data-car="make" autocomplete="off"></div>
+        <div><label for="cModel">Model</label><input id="cModel" data-car="model" autocomplete="off"></div>
+      </div>
+      <div class="two">
+        <div><label for="cEng">Engine capacity</label><input id="cEng" data-car="engine" placeholder="e.g. 2.8L" autocomplete="off"></div>
+        <div><label for="cRego">Registration</label><input id="cRego" data-car="rego" autocomplete="off"></div>
+      </div>
+    </div>
+
+    <h2>12-week logbook period</h2>
+    <div class="card">
+      <p class="sub">Only needed for the logbook method. Set the start date and odometer, then enter the end odometer when the 12 weeks finish.</p>
+      <label for="lStart">Start date</label><input id="lStart" type="date" data-lb="start">
+      <div class="two">
+        <div><label for="lOdoS">Odometer at start</label><input id="lOdoS" inputmode="numeric" data-lb="odoStart"></div>
+        <div><label for="lOdoE">Odometer at end</label><input id="lOdoE" inputmode="numeric" data-lb="odoEnd"></div>
+      </div>
+      <p class="sub" id="lEnd" style="margin-top:10px"></p>
+    </div>
+
+    <h2>Cents per km rate</h2>
+    <div class="card">
+      <label for="rate" id="rateLbl">Rate</label>
+      <input id="rate" inputmode="decimal">
+      <p class="sub" style="margin-top:8px">Defaults to the ATO rate for the current income year. Change it only if the ATO rate changes.</p>
+    </div>
+
+    <h2>Export and backup</h2>
+    <div class="card">
+      <p class="sub">Trips are stored on this phone only. Export regularly so you always hold a copy.</p>
+      <div class="acts" style="margin-top:0"><button class="btn" id="bCsv">Export CSV</button><button class="btn" id="bPrint">Print logbook</button></div>
+      <div class="acts"><button class="btn" id="bBackup">Save backup</button><button class="btn" id="bRestore">Restore backup</button></div>
+      <input type="file" id="fRestore" accept="application/json,.json" hidden>
+    </div>
+
+    <h2>CarPlay automation</h2>
+    <div class="card">
+      <p class="sub">Three things to build in the iPhone Shortcuts app: one shortcut and two automations. When CarPlay connects you hear a spoken reminder and get a prompt on the phone screen. Either one starts tracking.</p>
+      <details>
+        <summary>1. Shortcut named "Work trip"</summary>
+        <p class="sub">Shortcuts tab, +, and name it exactly <b>Work trip</b> so "Hey Siri, work trip" runs it.</p>
+        <ol>
+          <li><b>Get Current Location</b></li>
+          <li><b>Text</b>: insert Current Location's <i>Latitude</i>, a comma, then its <i>Longitude</i></li>
+          <li><b>Save File</b>: the Text, to the Shortcuts folder, path <code>kmlog-start.txt</code>, Ask Where to Save off, Overwrite If File Exists on</li>
+          <li><b>Speak Text</b>: "Tracking work trip"</li>
+        </ol>
+      </details>
+      <details>
+        <summary>2. Automation: when CarPlay connects</summary>
+        <p class="sub">Automation tab, +, CarPlay, Connects, Run Immediately.</p>
+        <ol>
+          <li><b>Text</b>: the word <code>no</code>, then <b>Save File</b>: that Text to the Shortcuts folder, path <code>kmlog-start.txt</code>, overwriting. This clears any old trip</li>
+          <li><b>Speak Text</b>: "If this is a work trip, say Hey Siri, work trip"</li>
+          <li><b>Choose from Menu</b>: prompt "Work trip?", options Yes and No. This is the prompt on the phone screen</li>
+          <li>Under <b>Yes</b>: <b>Run Shortcut</b>: Work trip. Leave <b>No</b> empty</li>
+        </ol>
+        <p class="sub">Answer by voice or by tapping Yes before you drive off. You only need one. If you do neither, the trip is not tracked.</p>
+      </details>
+      <details>
+        <summary>3. Automation: when CarPlay disconnects</summary>
+        <p class="sub">Automation tab, +, CarPlay, Disconnects, Run Immediately.</p>
+        <ol>
+          <li><b>Get File from Folder</b>: Shortcuts folder, path <code>kmlog-start.txt</code></li>
+          <li><b>If</b> the File <i>contains</i> <code>no</code>: <b>Stop This Shortcut</b>. End If</li>
+          <li><b>Get Current Location</b></li>
+          <li><b>Get Distance</b>: Driving, from the File (step 1) to Current Location, in kilometres</li>
+          <li><b>Ask for Input</b> (Text): "Purpose of trip?"</li>
+          <li><b>URL Encode</b> the Provided Input</li>
+          <li><b>Ask for Input</b> (Number): "Odometer now?"</li>
+          <li><b>Open URLs</b>: the address below, inserting the Distance, the odometer input and the URL Encoded Text where shown</li>
+        </ol>
+        <p><code id="scUrl"></code></p>
+        <button class="btn full" id="bCopyUrl" type="button">Copy address</button>
+      </details>
+      <p class="sub" style="margin-top:10px">Allow Shortcuts to use your location Always, with Precise Location on. Open this app in Safari (not as a web app) so trips land in the same log.</p>
+    </div>
+  </section>
+</main>
+
+<button class="btn pri fab" id="bAdd">+ Add trip</button>
+
+<nav>
+  <button data-tab="trips" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Trips</button>
+  <button data-tab="summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Summary</button>
+  <button data-tab="setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Setup</button>
+</nav>
+
+<div class="sheet" id="sheet">
+  <form id="tripForm" autocomplete="off">
+    <h3 id="fTitle">Add trip</h3>
+    <p class="sub" id="fHint"></p>
+    <label for="fDate">Date</label><input id="fDate" type="date" required>
+    <label for="fPurpose">Purpose of trip</label>
+    <input id="fPurpose" list="purposes" placeholder="e.g. Site inspection, Villas Miami" required>
+    <datalist id="purposes"></datalist>
+    <div class="chips" id="fChips"></div>
+    <div class="two">
+      <div><label for="fOdoE">Odometer at end</label><input id="fOdoE" inputmode="numeric"></div>
+      <div><label for="fKm">Kilometres</label><input id="fKm" inputmode="decimal" required></div>
+    </div>
+    <label for="fOdoS">Odometer at start</label><input id="fOdoS" inputmode="numeric">
+    <div class="two">
+      <div><label for="fFrom">From (optional)</label><input id="fFrom"></div>
+      <div><label for="fTo">To (optional)</label><input id="fTo"></div>
+    </div>
+    <div class="acts">
+      <button type="button" class="btn" id="bCancel">Cancel</button>
+      <button type="submit" class="btn pri">Save trip</button>
+    </div>
+    <button type="button" class="btn del full" id="bDel" style="margin-top:10px" hidden>Delete trip</button>
+  </form>
+</div>
+
+<div id="toast" role="status"></div>
+<div id="report"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='kmlog.v1';
+var ATO_RATES={'2024-25':0.88,'2025-26':0.88,'2026-27':0.91};
+var CAP=5000, LB_DAYS=84;
+var $=function(id){return document.getElementById(id)};
+var S=load(), editId=null, startTouched=false, fromShortcut=false;
+
+function blank(){return{trips:[],car:{make:'',model:'',engine:'',rego:''},logbook:{start:'',odoStart:'',odoEnd:''},rates:{},lastExport:''}}
+function load(){
+  try{var s=JSON.parse(localStorage.getItem(KEY));
+    if(s&&Array.isArray(s.trips)){var b=blank();for(var k in b){if(s[k]===undefined)s[k]=b[k]}return s}
+  }catch(e){}
+  return blank();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device')}}
+
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){return iso(new Date())}
+function pd(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function fyOf(s){var d=pd(s),y=d.getMonth()>=6?d.getFullYear():d.getFullYear()-1;return y+'-'+String((y+1)%100).padStart(2,'0')}
+function fyRange(fy){var y=+fy.slice(0,4);return[y+'-07-01',(y+1)+'-06-30']}
+function rateFor(fy){
+  if(S.rates[fy]!=null)return S.rates[fy];
+  if(ATO_RATES[fy]!=null)return ATO_RATES[fy];
+  var ks=Object.keys(ATO_RATES).sort();return ATO_RATES[ks[ks.length-1]];
+}
+function num(v){
+  if(v==null)return null;
+  var s=String(v).replace(/,/g,''),m=s.match(/-?\d+(\.\d+)?/);
+  if(!m)return null;
+  var n=parseFloat(m[0]);return isFinite(n)?n:null;
+}
+function dist(v){ // accepts "12.4", "12.4 km", "7.7 mi", "12400 m"
+  var n=num(v);if(n==null)return null;
+  var s=String(v).toLowerCase();
+  if(/mi/.test(s))n*=1.609344;
+  else if(/\bm\b|met/.test(s)&&!/km|kilo/.test(s))n/=1000;
+  return Math.round(n*10)/10;
+}
+function fk(n){return (Math.round(n*10)/10).toLocaleString('en-AU',{maximumFractionDigits:1})}
+function fo(n){return n==null||n===''?'':Math.round(n).toLocaleString('en-AU')}
+function money(n){return n.toLocaleString('en-AU',{style:'currency',currency:'AUD'})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function nice(s){return pd(s).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})}
+function sorted(){return S.trips.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.id-a.id)})}
+function sumKm(list){return list.reduce(function(t,x){return t+(+x.km||0)},0)}
+function inRange(a,b){return S.trips.filter(function(t){return t.date>=a&&t.date<=b})}
+
+var toastT;
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},2600)}
+
+/* ---------- logbook ---------- */
+function logbook(){
+  var L=S.logbook;if(!L.start)return null;
+  var s=pd(L.start),e=new Date(s);e.setDate(e.getDate()+LB_DAYS-1);
+  var endS=iso(e),biz=sumKm(inRange(L.start,endS));
+  var os=num(L.odoStart),oe=num(L.odoEnd),total=(os!=null&&oe!=null&&oe>os)?oe-os:null;
+  var day=Math.floor((pd(today())-s)/864e5)+1;
+  return{start:L.start,end:endS,biz:biz,os:os,oe:oe,total:total,pct:total?Math.min(100,biz/total*100):null,day:day,done:day>LB_DAYS,started:day>=1};
+}
+
+/* ---------- render ---------- */
+function renderTrips(){
+  var list=sorted(),fy=fyOf(today()),r=fyRange(fy),ym=today().slice(0,7);
+  var mk=sumKm(list.filter(function(t){return t.date.slice(0,7)===ym}));
+  $('tripsSub').textContent=list.length?fk(mk)+' km this month · '+fk(sumKm(inRange(r[0],r[1])))+' km in '+fy:'Work trips for the ATO';
+  var n='',lb=logbook();
+  if(lb&&lb.done&&lb.oe==null)n+='<div class="note">Your 12-week logbook period ended '+esc(nice(lb.end))+'. Add the end odometer in Setup.</div>';
+  if(list.length&&(!S.lastExport||(pd(today())-pd(S.lastExport))/864e5>30))n+='<div class="note">No export in the last 30 days. Export a CSV from Setup to keep a copy.</div>';
+  $('nudge').innerHTML=n;
+  if(!list.length){$('tripList').innerHTML='<div class="empty"><p><b>No trips yet</b></p><p>Tap Add trip, or set up the CarPlay automation in Setup.</p></div>';return}
+  var h='',cur='';
+  list.forEach(function(t){
+    var d=pd(t.date),m=d.toLocaleDateString('en-AU',{month:'long',year:'numeric'});
+    if(m!==cur){cur=m;h+='<h2>'+esc(m)+'</h2>'}
+    var odo=(t.odoStart!=null&&t.odoEnd!=null)?fo(t.odoStart)+' → '+fo(t.odoEnd):(t.odoEnd!=null?'Odo '+fo(t.odoEnd):'No odometer');
+    var ft=[t.from,t.to].filter(Boolean).join(' → ');
+    h+='<button class="trip" data-id="'+t.id+'"><div class="d"><b>'+d.getDate()+'</b><span>'+d.toLocaleDateString('en-AU',{weekday:'short'})+'</span></div>'+
+       '<div class="grow"><div class="p">'+esc(t.purpose)+'</div><div class="o">'+esc(odo)+(ft?' · '+esc(ft):'')+'</div></div>'+
+       '<div class="k">'+fk(+t.km)+' km</div></button>';
+  });
+  $('tripList').innerHTML=h;
+}
+
+function renderSummary(){
+  var fys={};fys[fyOf(today())]=1;S.trips.forEach(function(t){fys[fyOf(t.date)]=1});
+  var sel=$('fySel'),keep=sel.value,opts=Object.keys(fys).sort().reverse();
+  sel.innerHTML=opts.map(function(f){return'<option>'+f+'</option>'}).join('');
+  sel.value=opts.indexOf(keep)>=0?keep:opts[0];
+  var fy=sel.value,r=fyRange(fy),list=inRange(r[0],r[1]),km=sumKm(list),rate=rateFor(fy),claimKm=Math.min(km,CAP);
+  var h='<div class="stats" style="margin-top:12px"><div class="card"><div class="lbl">Work km</div><div class="big">'+fk(km)+'</div></div>'+
+        '<div class="card"><div class="lbl">Trips</div><div class="big">'+list.length+'</div></div></div>';
+  h+='<h2>Cents per km method</h2><div class="card"><div class="big">'+money(claimKm*rate)+'</div>'+
+     '<div class="bar"><i style="width:'+Math.min(100,km/CAP*100)+'%"></i></div>'+
+     '<div class="sub">'+fk(claimKm)+' of '+CAP.toLocaleString('en-AU')+' km cap at '+Math.round(rate*100)+'c per km'+
+     (km>CAP?'. You are over the cap, so the logbook method may give a larger claim.':'')+'</div></div>';
+  var lb=logbook();
+  h+='<h2>Logbook method</h2><div class="card">';
+  if(!lb)h+='<p class="sub" style="margin:0">No logbook period set. Add a start date and odometer in Setup to begin a 12-week logbook.</p>';
+  else{
+    h+='<div class="lbl">'+esc(nice(lb.start))+' to '+esc(nice(lb.end))+'</div>';
+    if(!lb.started)h+='<p style="margin:6px 0 0">Starts in '+(1-lb.day)+' days.</p>';
+    else{
+      var dn=Math.min(lb.day,LB_DAYS);
+      h+='<div class="bar"><i style="width:'+(dn/LB_DAYS*100)+'%"></i></div><div class="sub">'+(lb.done?'Period complete':'Day '+dn+' of '+LB_DAYS)+' · '+fk(lb.biz)+' work km logged</div>';
+      if(lb.pct!=null)h+='<div class="big" style="margin-top:10px">'+lb.pct.toFixed(1)+'%</div><div class="sub">Business use: '+fk(lb.biz)+' of '+fk(lb.total)+' km travelled</div>';
+      else h+='<p class="sub" style="margin:8px 0 0">Business-use percentage appears once both period odometer readings are entered in Setup.</p>';
+    }
+  }
+  h+='</div><p class="sub" style="margin:12px 4px">Estimates only. Confirm the method and claim with your tax agent.</p>';
+  $('sumBody').innerHTML=h;
+}
+
+function renderSetup(){
+  document.querySelectorAll('[data-car]').forEach(function(i){i.value=S.car[i.dataset.car]||''});
+  document.querySelectorAll('[data-lb]').forEach(function(i){i.value=S.logbook[i.dataset.lb]||''});
+  var fy=fyOf(today());
+  $('rateLbl').textContent='Cents per km for '+fy;
+  $('rate').value=Math.round(rateFor(fy)*100);
+  var lb=logbook();
+  $('lEnd').textContent=lb?'Period ends '+nice(lb.end)+'.':'';
+  $('scUrl').textContent=location.origin+location.pathname+'?km=[Distance]&odo=[Odometer]&purpose=[URL Encoded Text]';
+}
+function renderAll(){renderTrips();renderSummary();renderSetup()}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('nav button').forEach(function(x){x.setAttribute('aria-current',x===b?'true':'false')});
+    ['trips','summary','setup'].forEach(function(v){$('v-'+v).hidden=v!==b.dataset.tab});
+    $('bAdd').hidden=b.dataset.tab!=='trips';
+    renderAll();window.scrollTo(0,0);
+  });
+});
+$('fySel').addEventListener('change',renderSummary);
+
+/* ---------- trip form ---------- */
+function lastOdo(){var l=sorted().filter(function(t){return t.odoEnd!=null});return l.length?l[0].odoEnd:null}
+function purposes(){var seen={},out=[];sorted().forEach(function(t){var k=t.purpose.trim();if(k&&!seen[k.toLowerCase()]){seen[k.toLowerCase()]=1;out.push(k)}});return out}
+
+function openTrip(t,isImport){
+  editId=t&&t.id?t.id:null;fromShortcut=!!isImport;startTouched=!!(t&&t.odoStart!=null);
+  $('fTitle').textContent=editId?'Edit trip':isImport?'Confirm work trip':'Add trip';
+  $('fHint').textContent=isImport?'From CarPlay. Check the details, then save.':'';
+  $('fDate').value=(t&&t.date)||today();
+  $('fPurpose').value=(t&&t.purpose)||'';
+  $('fKm').value=t&&t.km!=null?t.km:'';
+  $('fOdoE').value=t&&t.odoEnd!=null?t.odoEnd:'';
+  $('fOdoS').value=t&&t.odoStart!=null?t.odoStart:'';
+  $('fFrom').value=(t&&t.from)||'';$('fTo').value=(t&&t.to)||'';
+  if(!editId&&$('fOdoS').value===''&&$('fOdoE').value===''&&!isImport){var lo=lastOdo();if(lo!=null)$('fOdoS').placeholder='Last reading '+fo(lo)}
+  var ps=purposes();
+  $('purposes').innerHTML=ps.map(function(p){return'<option value="'+esc(p)+'">'}).join('');
+  $('fChips').innerHTML=ps.slice(0,5).map(function(p){return'<button type="button" class="chip">'+esc(p)+'</button>'}).join('');
+  $('bDel').hidden=!editId;
+  calc('init');
+  $('sheet').classList.add('on');
+}
+function closeTrip(){
+  $('sheet').classList.remove('on');
+  if(fromShortcut){fromShortcut=false;try{history.replaceState(null,'',location.pathname)}catch(e){}}
+}
+function calc(src){
+  var km=num($('fKm').value),oe=num($('fOdoE').value),os=num($('fOdoS').value);
+  if(src==='start'){startTouched=$('fOdoS').value!=='';if(os!=null&&oe!=null&&oe>=os)$('fKm').value=Math.round((oe-os)*10)/10;return}
+  if(startTouched&&src==='end'&&os!=null&&oe!=null&&oe>=os){$('fKm').value=Math.round((oe-os)*10)/10;return}
+  if(!startTouched&&km!=null&&oe!=null)$('fOdoS').value=Math.max(0,Math.round(oe-km));
+}
+$('fKm').addEventListener('input',function(){calc('km')});
+$('fOdoE').addEventListener('input',function(){calc('end')});
+$('fOdoS').addEventListener('input',function(){calc('start')});
+$('fChips').addEventListener('click',function(e){if(e.target.classList.contains('chip'))$('fPurpose').value=e.target.textContent});
+$('bAdd').addEventListener('click',function(){openTrip(null,false)});
+$('bCancel').addEventListener('click',closeTrip);
+$('sheet').addEventListener('click',function(e){if(e.target===$('sheet'))closeTrip()});
+$('tripList').addEventListener('click',function(e){
+  var b=e.target.closest('.trip');if(!b)return;
+  var t=S.trips.filter(function(x){return String(x.id)===b.dataset.id})[0];if(t)openTrip(t,false);
+});
+$('tripForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var km=num($('fKm').value),oe=num($('fOdoE').value),os=num($('fOdoS').value);
+  if(km==null||km<=0){toast('Enter the kilometres travelled');return}
+  if(os!=null&&oe!=null&&oe<os){toast('End odometer is lower than the start');return}
+  var t={id:editId||Date.now(),date:$('fDate').value||today(),purpose:$('fPurpose').value.trim(),km:Math.round(km*10)/10,
+         odoStart:os,odoEnd:oe,from:$('fFrom').value.trim(),to:$('fTo').value.trim()};
+  if(editId)S.trips=S.trips.map(function(x){return x.id===editId?t:x});else S.trips.push(t);
+  save();closeTrip();renderAll();toast(editId?'Trip updated':'Trip saved');
+});
+$('bDel').addEventListener('click',function(){
+  if(!editId||!confirm('Delete this trip?'))return;
+  S.trips=S.trips.filter(function(x){return x.id!==editId});save();closeTrip();renderAll();toast('Trip deleted');
+});
+
+/* ---------- setup inputs ---------- */
+document.querySelectorAll('[data-car]').forEach(function(i){i.addEventListener('change',function(){S.car[i.dataset.car]=i.value.trim();save()})});
+document.querySelectorAll('[data-lb]').forEach(function(i){i.addEventListener('change',function(){
+  var v=i.value.trim();if(i.dataset.lb!=='start'){var n=num(v);v=n==null?'':String(Math.round(n))}
+  S.logbook[i.dataset.lb]=v;save();renderSetup();
+})});
+$('rate').addEventListener('change',function(){
+  var n=num($('rate').value),fy=fyOf(today());
+  if(n==null||n<=0){delete S.rates[fy]}else{S.rates[fy]=n>3?n/100:n}
+  save();renderSetup();
+});
+
+/* ---------- export ---------- */
+function download(name,text,type){
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+function cell(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function marked(){S.lastExport=today();save();renderTrips()}
+$('bCsv').addEventListener('click',function(){
+  if(!S.trips.length){toast('No trips to export');return}
+  var rows=[['Date','Purpose','From','To','Odometer start','Odometer end','Kilometres','Income year']];
+  sorted().reverse().forEach(function(t){rows.push([t.date,t.purpose,t.from,t.to,t.odoStart,t.odoEnd,t.km,fyOf(t.date)])});
+  download('km-log-'+today()+'.csv','﻿'+rows.map(function(r){return r.map(cell).join(',')}).join('\r\n'),'text/csv');marked();
+});
+$('bBackup').addEventListener('click',function(){download('km-log-backup-'+today()+'.json',JSON.stringify(S,null,1),'application/json');marked()});
+$('bRestore').addEventListener('click',function(){$('fRestore').click()});
+$('fRestore').addEventListener('change',function(){
+  var f=this.files[0];if(!f)return;var rd=new FileReader();
+  rd.onload=function(){
+    try{var s=JSON.parse(rd.result);if(!s||!Array.isArray(s.trips))throw 0;
+      if(S.trips.length&&!confirm('Replace the '+S.trips.length+' trips on this phone with the backup ('+s.trips.length+' trips)?'))return;
+      var b=blank();for(var k in b){if(s[k]===undefined)s[k]=b[k]}S=s;save();renderAll();toast('Backup restored');
+    }catch(e){toast('That file is not a Km Log backup')}
+  };rd.readAsText(f);this.value='';
+});
+$('bPrint').addEventListener('click',function(){
+  var lb=logbook(),c=S.car,list=sorted().reverse(),title='Work trips',note='';
+  if(lb){list=list.filter(function(t){return t.date>=lb.start&&t.date<=lb.end});title='Logbook period '+nice(lb.start)+' to '+nice(lb.end)}
+  var h='<h1>Car logbook</h1><p><b>Car:</b> '+esc([c.make,c.model,c.engine].filter(Boolean).join(' ')||'Not entered')+' &nbsp; <b>Registration:</b> '+esc(c.rego||'Not entered')+'</p>';
+  h+='<p><b>'+esc(title)+'</b></p>';
+  if(lb)h+='<p>Odometer at start: '+(fo(lb.os)||'Not entered')+' &nbsp; Odometer at end: '+(fo(lb.oe)||'Not entered')+'<br>Total km travelled: '+(lb.total!=null?fk(lb.total):'Not available')+
+           ' &nbsp; Business km: '+fk(lb.biz)+' &nbsp; Business use: '+(lb.pct!=null?lb.pct.toFixed(1)+'%':'Not available')+'</p>';
+  else h+='<p>Total business km: '+fk(sumKm(list))+'</p>';
+  h+='<table><tr><th>Date</th><th>Purpose of journey</th><th>From</th><th>To</th><th class="n">Odo start</th><th class="n">Odo end</th><th class="n">Km</th></tr>';
+  list.forEach(function(t){h+='<tr><td>'+esc(nice(t.date))+'</td><td>'+esc(t.purpose)+'</td><td>'+esc(t.from)+'</td><td>'+esc(t.to)+'</td><td class="n">'+fo(t.odoStart)+'</td><td class="n">'+fo(t.odoEnd)+'</td><td class="n">'+fk(+t.km)+'</td></tr>'});
+  h+='</table>';
+  $('report').innerHTML=h;window.print();
+});
+$('bCopyUrl').addEventListener('click',function(){
+  var u=$('scUrl').textContent;
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){toast('Address copied')},function(){toast('Press and hold the address to copy')});
+  else toast('Press and hold the address to copy');
+});
+
+/* ---------- import from Shortcut link ---------- */
+renderAll();
+(function(){
+  var q;try{q=new URLSearchParams(location.search)}catch(e){return}
+  if(!(q.has('km')||q.has('odo')||q.has('purpose')))return;
+  var d=q.get('date');
+  openTrip({date:/^\d{4}-\d{2}-\d{2}$/.test(d||'')?d:today(),purpose:(q.get('purpose')||'').trim(),km:dist(q.get('km')),
+            odoEnd:(function(n){return n==null?null:Math.round(n)})(num(q.get('odo'))),from:q.get('from')||'',to:q.get('to')||''},true);
+})();
+})();
+</script>
+</body>
+</html>
