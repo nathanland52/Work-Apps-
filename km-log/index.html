@@ -502,7 +502,7 @@ function importTrip(){
   var raw=location.hash.length>1?location.hash.slice(1):location.search.slice(1),q;
   try{q=new URLSearchParams(raw)}catch(e){return}
   if(!(q.has('km')||q.has('odo')||q.has('purpose')))return;
-  var d=q.get('date'),o=num(q.get('odo'));
+  var d=q.get('date'),o=num((q.get('odo')||'').replace(/[^\d.]/g,'').replace(/\.$/,''));
   openTrip({date:/^\d{4}-\d{2}-\d{2}$/.test(d||'')?d:today(),purpose:(q.get('purpose')||'').trim(),km:dist(q.get('km')),
             odoEnd:o==null?null:Math.round(o),from:q.get('from')||'',to:q.get('to')||''},true);
 }
