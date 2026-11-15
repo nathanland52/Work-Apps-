@@ -176,9 +176,10 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
         <p class="sub">Automation tab, +, CarPlay, Disconnects, Run Immediately.</p>
         <ol>
           <li><b>Get File from Folder</b>: Shortcuts folder, path <code>kmlog-start.txt</code></li>
-          <li><b>If</b> the File <i>contains</i> <code>no</code>: <b>Stop This Shortcut</b>. End If</li>
+          <li><b>Get Text from Input</b>: the File</li>
+          <li><b>If</b> the Text <i>contains</i> <code>no</code>: <b>Stop This Shortcut</b>. End If</li>
           <li><b>Get Current Location</b></li>
-          <li><b>Get Distance</b>: Driving, from the File (step 1) to Current Location, in kilometres</li>
+          <li><b>Get Distance</b>: Driving, between the Text (step 2) and Current Location, in kilometres</li>
           <li><b>Ask for Input</b> (Text): "Purpose of trip?"</li>
           <li><b>URL Encode</b> the Provided Input</li>
           <li><b>Ask for Input</b> (Number): "Odometer now?"</li>
