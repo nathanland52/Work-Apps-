@@ -363,7 +363,7 @@ function renderSetup(){
   var lb=logbook();
   $('lEnd').textContent=lb?'Period ends '+nice(lb.end)+'.':'';
   $('csvNote').textContent='Export CSV covers the income year selected on the Trips tab ('+selFY+'). Save backup covers everything.';
-  $('scUrl').textContent=location.origin+location.pathname+'?km=[Distance]&odo=[Odometer]&purpose=[URL Encoded Text]';
+  $('scUrl').textContent=location.origin+location.pathname+'#km=[Distance]&odo=[Odometer]&purpose=[URL Encoded Text]';
 }
 function renderAll(){renderTrips();renderSummary();renderSetup()}
 
@@ -496,13 +496,17 @@ $('bCopyUrl').addEventListener('click',function(){
 
 /* ---------- import from Shortcut link ---------- */
 renderAll();
-(function(){
-  var q;try{q=new URLSearchParams(location.search)}catch(e){return}
+function importTrip(){
+  // Trip details arrive after the # so they stay on the phone and are never sent to the server
+  var raw=location.hash.length>1?location.hash.slice(1):location.search.slice(1),q;
+  try{q=new URLSearchParams(raw)}catch(e){return}
   if(!(q.has('km')||q.has('odo')||q.has('purpose')))return;
-  var d=q.get('date');
+  var d=q.get('date'),o=num(q.get('odo'));
   openTrip({date:/^\d{4}-\d{2}-\d{2}$/.test(d||'')?d:today(),purpose:(q.get('purpose')||'').trim(),km:dist(q.get('km')),
-            odoEnd:(function(n){return n==null?null:Math.round(n)})(num(q.get('odo'))),from:q.get('from')||'',to:q.get('to')||''},true);
-})();
+            odoEnd:o==null?null:Math.round(o),from:q.get('from')||'',to:q.get('to')||''},true);
+}
+window.addEventListener('hashchange',importTrip);
+importTrip();
 })();
 </script>
 </body>
