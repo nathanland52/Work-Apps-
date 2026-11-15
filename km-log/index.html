@@ -15,6 +15,10 @@
   --acc:#4fc3a5;--acc-ink:#06241d;--soft:#1d2f2a;--warn:#f0b071;--warn-bg:#35281a;--danger:#ef8080;
 }}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
+input{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
+input[type=date]{display:block;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
 html,body{margin:0}
 body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(76px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
