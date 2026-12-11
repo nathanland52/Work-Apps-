@@ -16,9 +16,6 @@
 }}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-input{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
-input[type=date]{display:block;text-align:left}
-input::-webkit-date-and-time-value{text-align:left}
 html,body{margin:0}
 body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(76px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
@@ -30,11 +27,13 @@ p{margin:0 0 10px}
 .sub{color:var(--mute);font-size:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
 .big{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
-.row{display:flex;gap:10px;align-items:center}
 .grow{flex:1;min-width:0}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stats .card{margin:0}
 .lbl{font-size:13px;color:var(--mute)}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0 6px}
+.hero.live{border-color:var(--acc);background:var(--soft)}
+.hero .btn{width:100%;min-height:56px;font-size:18px}
 .trip{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
   border-radius:14px;padding:12px 14px;margin-bottom:8px;color:inherit;font:inherit;cursor:pointer}
 .trip .d{width:44px;text-align:center;flex:none}
@@ -43,27 +42,31 @@ p{margin:0 0 10px}
 .trip .p{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trip .o{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .trip .k{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.empty{text-align:center;color:var(--mute);padding:36px 16px}
+.empty{text-align:center;color:var(--mute);padding:28px 16px}
 button{font:inherit}
 .btn{display:inline-flex;justify-content:center;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);
   background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
 .btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 .btn.del{color:var(--danger)}
 .btn.full{width:100%}
-.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom));z-index:5;
-  min-height:54px;border-radius:27px;padding:0 22px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.link{background:none;border:0;color:var(--acc);font-weight:600;padding:8px 0;cursor:pointer}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;min-height:60px;border:0;background:none;color:var(--mute);font-size:13px;font-weight:600;cursor:pointer}
 nav button[aria-current=true]{color:var(--acc)}
 nav svg{display:block;margin:0 auto 3px;width:22px;height:22px}
 label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
-input,select{width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+input,select{width:100%;min-width:0;max-width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:inherit;-webkit-appearance:none;appearance:none}
+input[type=date]{display:block;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+input.odo{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;min-height:58px}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:16px;padding:6px 12px;font-size:14px;cursor:pointer}
 .note{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:10px}
+.calc{font-size:15px;margin-top:10px;font-variant-numeric:tabular-nums}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0}
 .bar i{display:block;height:100%;background:var(--acc)}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
@@ -76,14 +79,10 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);
   padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
-ol{padding-left:20px;margin:6px 0}
-li{margin-bottom:6px}
-code{background:var(--soft);padding:2px 5px;border-radius:5px;font-size:13px;word-break:break-all}
-details summary{cursor:pointer;font-weight:600;padding:4px 0}
 #report{display:none}
 @media print{
   body{background:#fff;color:#000;padding:0}
-  main,nav,.fab,.sheet,#toast{display:none!important}
+  main,nav,.sheet,#toast{display:none!important}
   #report{display:block;font-size:11pt;padding:10mm}
   #report h1{font-size:16pt}
   #report table{width:100%;border-collapse:collapse;margin-top:8px}
@@ -96,16 +95,21 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
 <main>
   <section id="v-trips">
     <h1>Km Log</h1>
-    <label for="fyTrips">Income year</label>
-    <select id="fyTrips"></select>
-    <p class="sub" id="tripsSub" style="margin-top:10px"></p>
+    <div id="hero"></div>
     <div id="nudge"></div>
+    <div class="card" style="margin-top:12px">
+      <div class="lbl" id="totLbl"></div>
+      <div class="big" id="totKm" style="margin:2px 0 4px"></div>
+      <div class="sub" id="tripsSub"></div>
+      <label for="fyTrips">Financial year</label>
+      <select id="fyTrips"></select>
+    </div>
     <div id="tripList"></div>
   </section>
 
   <section id="v-summary" hidden>
     <h1>Summary</h1>
-    <label for="fySel">Income year</label>
+    <label for="fySel">Financial year</label>
     <select id="fySel"></select>
     <div id="sumBody"></div>
   </section>
@@ -119,7 +123,7 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
         <div><label for="cModel">Model</label><input id="cModel" data-car="model" autocomplete="off"></div>
       </div>
       <div class="two">
-        <div><label for="cEng">Engine capacity</label><input id="cEng" data-car="engine" placeholder="e.g. 2.8L" autocomplete="off"></div>
+        <div><label for="cEng">Engine capacity</label><input id="cEng" data-car="engine" placeholder="e.g. 4.2L" autocomplete="off"></div>
         <div><label for="cRego">Registration</label><input id="cRego" data-car="rego" autocomplete="off"></div>
       </div>
     </div>
@@ -150,54 +154,8 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
       <div class="acts"><button class="btn" id="bBackup">Save backup</button><button class="btn" id="bRestore">Restore backup</button></div>
       <input type="file" id="fRestore" accept="application/json,.json" hidden>
     </div>
-
-    <h2>CarPlay automation</h2>
-    <div class="card">
-      <p class="sub">Three things to build in the iPhone Shortcuts app: one shortcut and two automations. When CarPlay connects you hear a spoken reminder and get a prompt on the phone screen. Either one starts tracking.</p>
-      <details>
-        <summary>1. Shortcut named "Work trip"</summary>
-        <p class="sub">Shortcuts tab, +, and name it exactly <b>Work trip</b> so "Hey Siri, work trip" runs it.</p>
-        <ol>
-          <li><b>Get Current Location</b></li>
-          <li><b>Text</b>: insert Current Location's <i>Latitude</i>, a comma, then its <i>Longitude</i></li>
-          <li><b>Save File</b>: the Text, to the Shortcuts folder, path <code>kmlog-start.txt</code>, Ask Where to Save off, Overwrite If File Exists on</li>
-          <li><b>Speak Text</b>: "Tracking work trip"</li>
-        </ol>
-      </details>
-      <details>
-        <summary>2. Automation: when CarPlay connects</summary>
-        <p class="sub">Automation tab, +, CarPlay, Connects, Run Immediately.</p>
-        <ol>
-          <li><b>Text</b>: the word <code>no</code>, then <b>Save File</b>: that Text to the Shortcuts folder, path <code>kmlog-start.txt</code>, overwriting. This clears any old trip</li>
-          <li><b>Speak Text</b>: "If this is a work trip, say Hey Siri, work trip"</li>
-          <li><b>Choose from Menu</b>: prompt "Work trip?", options Yes and No. This is the prompt on the phone screen</li>
-          <li>Under <b>Yes</b>: <b>Run Shortcut</b>: Work trip. Leave <b>No</b> empty</li>
-        </ol>
-        <p class="sub">Answer by voice or by tapping Yes before you drive off. You only need one. If you do neither, the trip is not tracked.</p>
-      </details>
-      <details>
-        <summary>3. Automation: when CarPlay disconnects</summary>
-        <p class="sub">Automation tab, +, CarPlay, Disconnects, Run Immediately.</p>
-        <ol>
-          <li><b>Get File from Folder</b>: Shortcuts folder, path <code>kmlog-start.txt</code></li>
-          <li><b>Get Text from Input</b>: the File</li>
-          <li><b>If</b> the Text <i>contains</i> <code>no</code>: <b>Stop This Shortcut</b>. End If</li>
-          <li><b>Get Current Location</b></li>
-          <li><b>Get Distance</b>: Driving, between the Text (step 2) and Current Location, in kilometres</li>
-          <li><b>Ask for Input</b> (Text): "Purpose of trip?"</li>
-          <li><b>URL Encode</b> the Provided Input</li>
-          <li><b>Ask for Input</b> (Number): "Odometer now?"</li>
-          <li><b>Open URLs</b>: the address below, inserting the Distance, the odometer input and the URL Encoded Text where shown</li>
-        </ol>
-        <p><code id="scUrl"></code></p>
-        <button class="btn full" id="bCopyUrl" type="button">Copy address</button>
-      </details>
-      <p class="sub" style="margin-top:10px">Allow Shortcuts to use your location Always, with Precise Location on. Open this app in Safari (not as a web app) so trips land in the same log.</p>
-    </div>
   </section>
 </main>
-
-<button class="btn pri fab" id="bAdd">+ Add trip</button>
 
 <nav>
   <button data-tab="trips" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Trips</button>
@@ -205,31 +163,60 @@ details summary{cursor:pointer;font-weight:600;padding:4px 0}
   <button data-tab="setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Setup</button>
 </nav>
 
-<div class="sheet" id="sheet">
-  <form id="tripForm" autocomplete="off">
-    <h3 id="fTitle">Add trip</h3>
-    <p class="sub" id="fHint"></p>
-    <label for="fDate">Date</label><input id="fDate" type="date" required>
-    <label for="fPurpose">Purpose of trip</label>
-    <input id="fPurpose" list="purposes" placeholder="e.g. Site inspection, Villas Miami" required>
-    <datalist id="purposes"></datalist>
-    <div class="chips" id="fChips"></div>
-    <div class="two">
-      <div><label for="fOdoE">Odometer at end</label><input id="fOdoE" inputmode="numeric"></div>
-      <div><label for="fKm">Kilometres</label><input id="fKm" inputmode="decimal" required></div>
-    </div>
-    <label for="fOdoS">Odometer at start</label><input id="fOdoS" inputmode="numeric">
-    <div class="two">
-      <div><label for="fFrom">From (optional)</label><input id="fFrom"></div>
-      <div><label for="fTo">To (optional)</label><input id="fTo"></div>
-    </div>
+<!-- Start trip -->
+<div class="sheet" id="sStart">
+  <form id="startForm" autocomplete="off">
+    <h3>Start trip</h3>
+    <p class="sub">Enter the odometer reading now.</p>
+    <label for="sOdo">Odometer at start</label>
+    <input id="sOdo" class="odo" inputmode="numeric" required>
     <div class="acts">
-      <button type="button" class="btn" id="bCancel">Cancel</button>
-      <button type="submit" class="btn pri">Save trip</button>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn pri">Start</button>
     </div>
-    <button type="button" class="btn del full" id="bDel" style="margin-top:10px" hidden>Delete trip</button>
   </form>
 </div>
+
+<!-- End trip -->
+<div class="sheet" id="sEnd">
+  <form id="endForm" autocomplete="off">
+    <h3>End trip</h3>
+    <p class="sub" id="eInfo"></p>
+    <label for="eOdo">Odometer at end</label>
+    <input id="eOdo" class="odo" inputmode="numeric" required>
+    <div class="calc" id="eCalc"></div>
+    <label for="ePurpose">Purpose of trip</label>
+    <input id="ePurpose" list="purposes" placeholder="e.g. Site inspection, Villas Miami" required>
+    <div class="chips" id="eChips"></div>
+    <div class="acts">
+      <button type="button" class="btn" data-close>Not yet</button>
+      <button type="submit" class="btn pri">Save trip</button>
+    </div>
+    <button type="button" class="btn del full" id="bDiscard" style="margin-top:10px">Discard this trip</button>
+  </form>
+</div>
+
+<!-- Add or edit a full trip -->
+<div class="sheet" id="sTrip">
+  <form id="tripForm" autocomplete="off">
+    <h3 id="fTitle">Add trip</h3>
+    <label for="fDate">Date</label><input id="fDate" type="date" required>
+    <div class="two">
+      <div><label for="fOdoS">Odometer at start</label><input id="fOdoS" inputmode="numeric" required></div>
+      <div><label for="fOdoE">Odometer at end</label><input id="fOdoE" inputmode="numeric" required></div>
+    </div>
+    <div class="calc" id="fCalc"></div>
+    <label for="fPurpose">Purpose of trip</label>
+    <input id="fPurpose" list="purposes" placeholder="e.g. Site inspection, Villas Miami" required>
+    <div class="chips" id="fChips"></div>
+    <div class="acts">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn pri">Save trip</button>
+    </div>
+    <button type="button" class="btn del full" id="bDel" style="margin-top:10px">Delete trip</button>
+  </form>
+</div>
+<datalist id="purposes"></datalist>
 
 <div id="toast" role="status"></div>
 <div id="report"></div>
@@ -241,9 +228,9 @@ var KEY='kmlog.v1';
 var ATO_RATES={'2024-25':0.88,'2025-26':0.88,'2026-27':0.91};
 var CAP=5000, LB_DAYS=84;
 var $=function(id){return document.getElementById(id)};
-var S=load(), editId=null, startTouched=false, fromShortcut=false, selFY=fyOf(today());
+var S=load(), editId=null, selFY=fyOf(today());
 
-function blank(){return{trips:[],car:{make:'',model:'',engine:'',rego:''},logbook:{start:'',odoStart:'',odoEnd:''},rates:{},lastExport:'',exportedFY:{}}}
+function blank(){return{trips:[],active:null,car:{make:'',model:'',engine:'',rego:''},logbook:{start:'',odoStart:'',odoEnd:''},rates:{},lastExport:'',exportedFY:{}}}
 function load(){
   try{var s=JSON.parse(localStorage.getItem(KEY));
     if(s&&Array.isArray(s.trips)){var b=blank();for(var k in b){if(s[k]===undefined)s[k]=b[k]}return s}
@@ -257,24 +244,17 @@ function today(){return iso(new Date())}
 function pd(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
 function fyOf(s){var d=pd(s),y=d.getMonth()>=6?d.getFullYear():d.getFullYear()-1;return y+'-'+String((y+1)%100).padStart(2,'0')}
 function fyRange(fy){var y=+fy.slice(0,4);return[y+'-07-01',(y+1)+'-06-30']}
+function prevFY(fy){var y=+fy.slice(0,4)-1;return y+'-'+String((y+1)%100).padStart(2,'0')}
 function rateFor(fy){
   if(S.rates[fy]!=null)return S.rates[fy];
   if(ATO_RATES[fy]!=null)return ATO_RATES[fy];
   var ks=Object.keys(ATO_RATES).sort();return ATO_RATES[ks[ks.length-1]];
 }
-function num(v){
-  if(v==null)return null;
-  var s=String(v).replace(/,/g,''),m=s.match(/-?\d+(\.\d+)?/);
-  if(!m)return null;
-  var n=parseFloat(m[0]);return isFinite(n)?n:null;
+function odo(v){ // whole-number odometer; ignores spaces and commas
+  if(v==null)return null;var s=String(v).replace(/[^\d.]/g,'');if(!s)return null;
+  var n=parseFloat(s);return isFinite(n)?Math.round(n):null;
 }
-function dist(v){ // accepts "12.4", "12.4 km", "7.7 mi", "12400 m"
-  var n=num(v);if(n==null)return null;
-  var s=String(v).toLowerCase();
-  if(/mi/.test(s))n*=1.609344;
-  else if(/\bm\b|met/.test(s)&&!/km|kilo/.test(s))n/=1000;
-  return Math.round(n*10)/10;
-}
+function num(v){if(v==null)return null;var m=String(v).replace(/,/g,'').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):null}
 function fk(n){return (Math.round(n*10)/10).toLocaleString('en-AU',{maximumFractionDigits:1})}
 function fo(n){return n==null||n===''?'':Math.round(n).toLocaleString('en-AU')}
 function money(n){return n.toLocaleString('en-AU',{style:'currency',currency:'AUD'})}
@@ -283,6 +263,11 @@ function nice(s){return pd(s).toLocaleDateString('en-AU',{day:'numeric',month:'s
 function sorted(){return S.trips.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.id-a.id)})}
 function sumKm(list){return list.reduce(function(t,x){return t+(+x.km||0)},0)}
 function inRange(a,b){return S.trips.filter(function(t){return t.date>=a&&t.date<=b})}
+function lastOdo(){
+  var best=null;S.trips.forEach(function(t){if(t.odoEnd!=null&&(best==null||t.odoEnd>best))best=t.odoEnd});
+  return best;
+}
+function purposes(){var seen={},out=[];sorted().forEach(function(t){var k=(t.purpose||'').trim();if(k&&!seen[k.toLowerCase()]){seen[k.toLowerCase()]=1;out.push(k)}});return out}
 
 var toastT;
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},2600)}
@@ -303,31 +288,41 @@ function fillFY(){
   var o=fyOptions();if(o.indexOf(selFY)<0)selFY=o[0];
   ['fyTrips','fySel'].forEach(function(id){$(id).innerHTML=o.map(function(f){return'<option>'+f+'</option>'}).join('');$(id).value=selFY});
 }
-function prevFY(fy){var y=+fy.slice(0,4)-1;return y+'-'+String((y+1)%100).padStart(2,'0')}
+function renderHero(){
+  var a=S.active,h;
+  if(a){
+    var since=new Date(a.startedAt).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
+    var day=a.date===today()?'today':nice(a.date);
+    h='<div class="hero live"><div class="lbl">Trip in progress</div><div class="big" style="margin:2px 0 4px">'+fo(a.odoStart)+'</div>'+
+      '<p class="sub">Started '+esc(day)+' at '+esc(since)+'</p><button class="btn pri" id="bEnd">End trip</button></div>';
+  }else{
+    h='<div class="hero"><button class="btn pri" id="bStart">Start trip</button>'+
+      '<div style="text-align:center"><button class="link" id="bAdd">Add a past trip</button></div></div>';
+  }
+  $('hero').innerHTML=h;
+}
 function renderTrips(){
-  fillFY();
+  fillFY();renderHero();
   var nowFY=fyOf(today()),r=fyRange(selFY),ym=today().slice(0,7);
   var list=sorted().filter(function(t){return t.date>=r[0]&&t.date<=r[1]});
-  var sub=nice(r[0])+' to '+nice(r[1]);
-  if(list.length){
-    sub=fk(sumKm(list))+' km · '+list.length+(list.length===1?' trip':' trips')+' · '+sub;
-    if(selFY===nowFY)sub=fk(sumKm(list.filter(function(t){return t.date.slice(0,7)===ym})))+' km this month · '+sub;
-  }
+  $('totLbl').textContent='Work km, '+nice(r[0])+' to '+nice(r[1]);
+  $('totKm').textContent=fk(sumKm(list))+' km';
+  var sub=list.length+(list.length===1?' trip':' trips');
+  if(selFY===nowFY)sub+=' · '+fk(sumKm(list.filter(function(t){return t.date.slice(0,7)===ym})))+' km this month';
   $('tripsSub').textContent=sub;
   var n='',lb=logbook(),pf=prevFY(nowFY),pr=fyRange(pf);
-  if(inRange(pr[0],pr[1]).length&&!S.exportedFY[pf])n+='<div class="note">The '+pf+' income year has ended. Select it above and export its CSV from Setup for your tax agent. Its trips stay saved here.</div>';
+  if(inRange(pr[0],pr[1]).length&&!S.exportedFY[pf])n+='<div class="note">The '+pf+' income year has ended. Select it in the Financial year box and export its CSV from Setup for your tax agent. Its trips stay saved here.</div>';
   if(lb&&lb.done&&lb.oe==null)n+='<div class="note">Your 12-week logbook period ended '+esc(nice(lb.end))+'. Add the end odometer in Setup.</div>';
   if(S.trips.length&&(!S.lastExport||(pd(today())-pd(S.lastExport))/864e5>30))n+='<div class="note">No export in the last 30 days. Export a CSV from Setup to keep a copy.</div>';
   $('nudge').innerHTML=n;
-  if(!list.length){$('tripList').innerHTML='<div class="empty"><p><b>No trips in '+selFY+(selFY===nowFY?' yet':'')+'</b></p><p>'+(selFY===nowFY?'Tap Add trip, or set up the CarPlay automation in Setup.':'')+'</p></div>';return}
+  if(!list.length){$('tripList').innerHTML='<div class="empty">No trips in '+selFY+(selFY===nowFY?' yet':'')+'</div>';return}
   var h='',cur='';
   list.forEach(function(t){
     var d=pd(t.date),m=d.toLocaleDateString('en-AU',{month:'long',year:'numeric'});
     if(m!==cur){cur=m;h+='<h2>'+esc(m)+'</h2>'}
-    var odo=(t.odoStart!=null&&t.odoEnd!=null)?fo(t.odoStart)+' → '+fo(t.odoEnd):(t.odoEnd!=null?'Odo '+fo(t.odoEnd):'No odometer');
-    var ft=[t.from,t.to].filter(Boolean).join(' → ');
+    var o=(t.odoStart!=null&&t.odoEnd!=null)?fo(t.odoStart)+' → '+fo(t.odoEnd):'No odometer';
     h+='<button class="trip" data-id="'+t.id+'"><div class="d"><b>'+d.getDate()+'</b><span>'+d.toLocaleDateString('en-AU',{weekday:'short'})+'</span></div>'+
-       '<div class="grow"><div class="p">'+esc(t.purpose)+'</div><div class="o">'+esc(odo)+(ft?' · '+esc(ft):'')+'</div></div>'+
+       '<div class="grow"><div class="p">'+esc(t.purpose)+'</div><div class="o">'+esc(o)+'</div></div>'+
        '<div class="k">'+fk(+t.km)+' km</div></button>';
   });
   $('tripList').innerHTML=h;
@@ -368,7 +363,6 @@ function renderSetup(){
   var lb=logbook();
   $('lEnd').textContent=lb?'Period ends '+nice(lb.end)+'.':'';
   $('csvNote').textContent='Export CSV covers the income year selected on the Trips tab ('+selFY+'). Save backup covers everything.';
-  $('scUrl').textContent=location.origin+location.pathname+'#km=[Distance]&odo=[Odometer]&purpose=[URL Encoded Text]';
 }
 function renderAll(){renderTrips();renderSummary();renderSetup()}
 
@@ -377,74 +371,111 @@ document.querySelectorAll('nav button').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('nav button').forEach(function(x){x.setAttribute('aria-current',x===b?'true':'false')});
     ['trips','summary','setup'].forEach(function(v){$('v-'+v).hidden=v!==b.dataset.tab});
-    $('bAdd').hidden=b.dataset.tab!=='trips';
-    renderAll();window.scrollTo(0,0);
+    renderAll();try{window.scrollTo(0,0)}catch(e){}
   });
 });
 ['fyTrips','fySel'].forEach(function(id){$(id).addEventListener('change',function(){selFY=this.value;renderAll()})});
 
-/* ---------- trip form ---------- */
-function lastOdo(){var l=sorted().filter(function(t){return t.odoEnd!=null});return l.length?l[0].odoEnd:null}
-function purposes(){var seen={},out=[];sorted().forEach(function(t){var k=t.purpose.trim();if(k&&!seen[k.toLowerCase()]){seen[k.toLowerCase()]=1;out.push(k)}});return out}
-
-function openTrip(t,isImport){
-  editId=t&&t.id?t.id:null;fromShortcut=!!isImport;startTouched=!!(t&&t.odoStart!=null);
-  $('fTitle').textContent=editId?'Edit trip':isImport?'Confirm work trip':'Add trip';
-  $('fHint').textContent=isImport?'From CarPlay. Check the details, then save.':'';
-  $('fDate').value=(t&&t.date)||today();
-  $('fPurpose').value=(t&&t.purpose)||'';
-  $('fKm').value=t&&t.km!=null?t.km:'';
-  $('fOdoE').value=t&&t.odoEnd!=null?t.odoEnd:'';
-  $('fOdoS').value=t&&t.odoStart!=null?t.odoStart:'';
-  $('fFrom').value=(t&&t.from)||'';$('fTo').value=(t&&t.to)||'';
-  if(!editId&&$('fOdoS').value===''&&$('fOdoE').value===''&&!isImport){var lo=lastOdo();if(lo!=null)$('fOdoS').placeholder='Last reading '+fo(lo)}
+/* ---------- sheets ---------- */
+function openSheet(id,focus){
   var ps=purposes();
   $('purposes').innerHTML=ps.map(function(p){return'<option value="'+esc(p)+'">'}).join('');
-  $('fChips').innerHTML=ps.slice(0,5).map(function(p){return'<button type="button" class="chip">'+esc(p)+'</button>'}).join('');
-  $('bDel').hidden=!editId;
-  calc('init');
-  $('sheet').classList.add('on');
+  var chips=ps.slice(0,5).map(function(p){return'<button type="button" class="chip">'+esc(p)+'</button>'}).join('');
+  $('eChips').innerHTML=chips;$('fChips').innerHTML=chips;
+  $(id).classList.add('on');
+  if(focus)setTimeout(function(){try{$(focus).focus()}catch(e){}},60);
 }
-function closeTrip(){
-  $('sheet').classList.remove('on');
-  if(fromShortcut){fromShortcut=false;try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function closeSheets(){document.querySelectorAll('.sheet').forEach(function(s){s.classList.remove('on')})}
+document.querySelectorAll('.sheet').forEach(function(s){
+  s.addEventListener('click',function(e){if(e.target===s||e.target.hasAttribute('data-close'))closeSheets()});
+});
+[['eChips','ePurpose'],['fChips','fPurpose']].forEach(function(p){
+  $(p[0]).addEventListener('click',function(e){if(e.target.classList.contains('chip'))$(p[1]).value=e.target.textContent});
+});
+
+/* start */
+$('hero').addEventListener('click',function(e){
+  if(e.target.id==='bStart'){
+    var lo=lastOdo();$('sOdo').value=lo!=null?lo:'';
+    openSheet('sStart','sOdo');
+  }else if(e.target.id==='bEnd')openEnd();
+  else if(e.target.id==='bAdd')openTrip(null);
+});
+$('startForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var o=odo($('sOdo').value);
+  if(o==null){toast('Enter the odometer reading');return}
+  S.active={date:today(),odoStart:o,startedAt:Date.now()};save();closeSheets();renderTrips();toast('Trip started');
+});
+
+/* end */
+function endCalc(){
+  var a=S.active,o=odo($('eOdo').value);
+  if(!a||o==null){$('eCalc').textContent='';return}
+  $('eCalc').innerHTML=o>a.odoStart?'<b>'+fk(o-a.odoStart)+' km</b> travelled':'<span style="color:var(--danger)">End reading must be higher than '+fo(a.odoStart)+'</span>';
 }
-function calc(src){
-  var km=num($('fKm').value),oe=num($('fOdoE').value),os=num($('fOdoS').value);
-  if(src==='start'){startTouched=$('fOdoS').value!=='';if(os!=null&&oe!=null&&oe>=os)$('fKm').value=Math.round((oe-os)*10)/10;return}
-  if(startTouched&&src==='end'&&os!=null&&oe!=null&&oe>=os){$('fKm').value=Math.round((oe-os)*10)/10;return}
-  if(!startTouched&&km!=null&&oe!=null)$('fOdoS').value=Math.max(0,Math.round(oe-km));
+function openEnd(){
+  var a=S.active;if(!a)return;
+  $('eInfo').textContent='Started at '+fo(a.odoStart)+' on '+nice(a.date)+'.';
+  $('eOdo').value='';$('ePurpose').value='';endCalc();
+  openSheet('sEnd','eOdo');
 }
-$('fKm').addEventListener('input',function(){calc('km')});
-$('fOdoE').addEventListener('input',function(){calc('end')});
-$('fOdoS').addEventListener('input',function(){calc('start')});
-$('fChips').addEventListener('click',function(e){if(e.target.classList.contains('chip'))$('fPurpose').value=e.target.textContent});
-$('bAdd').addEventListener('click',function(){openTrip(null,false)});
-$('bCancel').addEventListener('click',closeTrip);
-$('sheet').addEventListener('click',function(e){if(e.target===$('sheet'))closeTrip()});
+$('eOdo').addEventListener('input',endCalc);
+$('endForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var a=S.active,o=odo($('eOdo').value),p=$('ePurpose').value.trim();
+  if(o==null){toast('Enter the end odometer');return}
+  if(o<=a.odoStart){toast('End reading must be higher than the start');return}
+  if(!p){toast('Enter the purpose of the trip');return}
+  var t={id:Date.now(),date:a.date,purpose:p,km:o-a.odoStart,odoStart:a.odoStart,odoEnd:o};
+  S.trips.push(t);S.active=null;selFY=fyOf(t.date);save();closeSheets();renderAll();toast('Trip saved: '+fk(t.km)+' km');
+});
+$('bDiscard').addEventListener('click',function(){
+  if(!confirm('Discard this trip? Nothing will be saved.'))return;
+  S.active=null;save();closeSheets();renderTrips();toast('Trip discarded');
+});
+
+/* add or edit a full trip */
+function tripCalc(){
+  var s=odo($('fOdoS').value),e=odo($('fOdoE').value);
+  if(s==null||e==null){$('fCalc').textContent='';return}
+  $('fCalc').innerHTML=e>s?'<b>'+fk(e-s)+' km</b> travelled':'<span style="color:var(--danger)">End reading must be higher than start</span>';
+}
+function openTrip(t){
+  editId=t?t.id:null;
+  $('fTitle').textContent=t?'Edit trip':'Add a past trip';
+  $('fDate').value=t?t.date:today();
+  $('fOdoS').value=t&&t.odoStart!=null?t.odoStart:'';
+  $('fOdoE').value=t&&t.odoEnd!=null?t.odoEnd:'';
+  $('fPurpose').value=t?t.purpose:'';
+  $('bDel').hidden=!t;tripCalc();
+  openSheet('sTrip');
+}
+$('fOdoS').addEventListener('input',tripCalc);
+$('fOdoE').addEventListener('input',tripCalc);
 $('tripList').addEventListener('click',function(e){
   var b=e.target.closest('.trip');if(!b)return;
-  var t=S.trips.filter(function(x){return String(x.id)===b.dataset.id})[0];if(t)openTrip(t,false);
+  var t=S.trips.filter(function(x){return String(x.id)===b.dataset.id})[0];if(t)openTrip(t);
 });
 $('tripForm').addEventListener('submit',function(e){
   e.preventDefault();
-  var km=num($('fKm').value),oe=num($('fOdoE').value),os=num($('fOdoS').value);
-  if(km==null||km<=0){toast('Enter the kilometres travelled');return}
-  if(os!=null&&oe!=null&&oe<os){toast('End odometer is lower than the start');return}
-  var t={id:editId||Date.now(),date:$('fDate').value||today(),purpose:$('fPurpose').value.trim(),km:Math.round(km*10)/10,
-         odoStart:os,odoEnd:oe,from:$('fFrom').value.trim(),to:$('fTo').value.trim()};
+  var s=odo($('fOdoS').value),en=odo($('fOdoE').value),p=$('fPurpose').value.trim();
+  if(s==null||en==null){toast('Enter both odometer readings');return}
+  if(en<=s){toast('End reading must be higher than the start');return}
+  if(!p){toast('Enter the purpose of the trip');return}
+  var t={id:editId||Date.now(),date:$('fDate').value||today(),purpose:p,km:en-s,odoStart:s,odoEnd:en};
   if(editId)S.trips=S.trips.map(function(x){return x.id===editId?t:x});else S.trips.push(t);
-  selFY=fyOf(t.date);save();closeTrip();renderAll();toast(editId?'Trip updated':'Trip saved');
+  selFY=fyOf(t.date);save();closeSheets();renderAll();toast(editId?'Trip updated':'Trip saved');
 });
 $('bDel').addEventListener('click',function(){
   if(!editId||!confirm('Delete this trip?'))return;
-  S.trips=S.trips.filter(function(x){return x.id!==editId});save();closeTrip();renderAll();toast('Trip deleted');
+  S.trips=S.trips.filter(function(x){return x.id!==editId});save();closeSheets();renderAll();toast('Trip deleted');
 });
 
 /* ---------- setup inputs ---------- */
 document.querySelectorAll('[data-car]').forEach(function(i){i.addEventListener('change',function(){S.car[i.dataset.car]=i.value.trim();save()})});
 document.querySelectorAll('[data-lb]').forEach(function(i){i.addEventListener('change',function(){
-  var v=i.value.trim();if(i.dataset.lb!=='start'){var n=num(v);v=n==null?'':String(Math.round(n))}
+  var v=i.value.trim();if(i.dataset.lb!=='start'){var n=odo(v);v=n==null?'':String(n)}
   S.logbook[i.dataset.lb]=v;save();renderSetup();
 })});
 $('rate').addEventListener('change',function(){
@@ -463,10 +494,10 @@ function marked(){S.lastExport=today();save();renderTrips()}
 $('bCsv').addEventListener('click',function(){
   var r=fyRange(selFY),list=sorted().reverse().filter(function(t){return t.date>=r[0]&&t.date<=r[1]});
   if(!list.length){toast('No trips in '+selFY+' to export');return}
-  var rows=[['Date','Purpose','From','To','Odometer start','Odometer end','Kilometres','Income year']];
-  list.forEach(function(t){rows.push([t.date,t.purpose,t.from,t.to,t.odoStart,t.odoEnd,t.km,selFY])});
-  rows.push(['Total','','','','','',Math.round(sumKm(list)*10)/10,selFY]);
-  download('km-log-'+selFY+'.csv','\ufeff'+rows.map(function(r){return r.map(cell).join(',')}).join('\r\n'),'text/csv');
+  var rows=[['Date','Purpose','Odometer start','Odometer end','Kilometres','Income year']];
+  list.forEach(function(t){rows.push([t.date,t.purpose,t.odoStart,t.odoEnd,t.km,selFY])});
+  rows.push(['Total','','','',Math.round(sumKm(list)*10)/10,selFY]);
+  download('km-log-'+selFY+'.csv','﻿'+rows.map(function(r){return r.map(cell).join(',')}).join('\r\n'),'text/csv');
   S.exportedFY[selFY]=today();marked();
 });
 $('bBackup').addEventListener('click',function(){download('km-log-backup-'+today()+'.json',JSON.stringify(S,null,1),'application/json');marked()});
@@ -481,37 +512,23 @@ $('fRestore').addEventListener('change',function(){
   };rd.readAsText(f);this.value='';
 });
 $('bPrint').addEventListener('click',function(){
-  var lb=logbook(),c=S.car,list=sorted().reverse(),title='Work trips',note='';
-  if(lb){list=list.filter(function(t){return t.date>=lb.start&&t.date<=lb.end});title='Logbook period '+nice(lb.start)+' to '+nice(lb.end)}
+  var lb=logbook(),c=S.car,list,title;
+  if(lb){list=sorted().reverse().filter(function(t){return t.date>=lb.start&&t.date<=lb.end});title='Logbook period '+nice(lb.start)+' to '+nice(lb.end)}
+  else{var r=fyRange(selFY);list=sorted().reverse().filter(function(t){return t.date>=r[0]&&t.date<=r[1]});title='Work trips, income year '+selFY}
   var h='<h1>Car logbook</h1><p><b>Car:</b> '+esc([c.make,c.model,c.engine].filter(Boolean).join(' ')||'Not entered')+' &nbsp; <b>Registration:</b> '+esc(c.rego||'Not entered')+'</p>';
   h+='<p><b>'+esc(title)+'</b></p>';
   if(lb)h+='<p>Odometer at start: '+(fo(lb.os)||'Not entered')+' &nbsp; Odometer at end: '+(fo(lb.oe)||'Not entered')+'<br>Total km travelled: '+(lb.total!=null?fk(lb.total):'Not available')+
            ' &nbsp; Business km: '+fk(lb.biz)+' &nbsp; Business use: '+(lb.pct!=null?lb.pct.toFixed(1)+'%':'Not available')+'</p>';
   else h+='<p>Total business km: '+fk(sumKm(list))+'</p>';
-  h+='<table><tr><th>Date</th><th>Purpose of journey</th><th>From</th><th>To</th><th class="n">Odo start</th><th class="n">Odo end</th><th class="n">Km</th></tr>';
-  list.forEach(function(t){h+='<tr><td>'+esc(nice(t.date))+'</td><td>'+esc(t.purpose)+'</td><td>'+esc(t.from)+'</td><td>'+esc(t.to)+'</td><td class="n">'+fo(t.odoStart)+'</td><td class="n">'+fo(t.odoEnd)+'</td><td class="n">'+fk(+t.km)+'</td></tr>'});
+  h+='<table><tr><th>Date</th><th>Purpose of journey</th><th class="n">Odo start</th><th class="n">Odo end</th><th class="n">Km</th></tr>';
+  list.forEach(function(t){h+='<tr><td>'+esc(nice(t.date))+'</td><td>'+esc(t.purpose)+'</td><td class="n">'+fo(t.odoStart)+'</td><td class="n">'+fo(t.odoEnd)+'</td><td class="n">'+fk(+t.km)+'</td></tr>'});
   h+='</table>';
   $('report').innerHTML=h;window.print();
 });
-$('bCopyUrl').addEventListener('click',function(){
-  var u=$('scUrl').textContent;
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){toast('Address copied')},function(){toast('Press and hold the address to copy')});
-  else toast('Press and hold the address to copy');
-});
 
-/* ---------- import from Shortcut link ---------- */
 renderAll();
-function importTrip(){
-  // Trip details arrive after the # so they stay on the phone and are never sent to the server
-  var raw=location.hash.length>1?location.hash.slice(1):location.search.slice(1),q;
-  try{q=new URLSearchParams(raw)}catch(e){return}
-  if(!(q.has('km')||q.has('odo')||q.has('purpose')))return;
-  var d=q.get('date'),o=num((q.get('odo')||'').replace(/[^\d.]/g,'').replace(/\.$/,''));
-  openTrip({date:/^\d{4}-\d{2}-\d{2}$/.test(d||'')?d:today(),purpose:(q.get('purpose')||'').trim(),km:dist(q.get('km')),
-            odoEnd:o==null?null:Math.round(o),from:q.get('from')||'',to:q.get('to')||''},true);
-}
-window.addEventListener('hashchange',importTrip);
-importTrip();
+// clear any leftover address details from the old CarPlay hand-off
+if(location.hash||location.search){try{history.replaceState(null,'',location.pathname)}catch(e){}}
 })();
 </script>
 </body>
